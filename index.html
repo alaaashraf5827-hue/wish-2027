@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كروت 2027</title>
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    padding:24px 16px 40px;
+    font-family:system-ui,-apple-system,sans-serif;
+    background:linear-gradient(160deg,#fdf6f8 0%,#f5eff8 55%,#f9f2f0 100%);
+    color:#3a2e39;
+    min-height:100vh;
+  }
+  .wrap{max-width:680px;margin:0 auto}
+  h2{margin:0 0 6px;font-size:24px;font-weight:800;color:#4a3342}
+  .sub{margin:0 0 18px;font-size:14px;line-height:1.7;color:#6b5564}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .card{
+    border:1.5px solid rgba(58,46,57,.12);
+    border-radius:20px;
+    padding:22px 18px;
+    text-align:right;
+    cursor:pointer;
+    transition:transform .18s ease,box-shadow .18s ease,opacity .2s ease;
+    box-shadow:0 8px 20px rgba(74,51,66,.06);
+  }
+  .card:hover:not(:disabled){transform:translateY(-3px)}
+  .card .num{display:block;font-size:22px;font-weight:800;letter-spacing:.4px}
+  .card .tag{display:block;margin-top:6px;font-size:12px;opacity:.75}
+  .c1{background:#f8dce4;color:#5c2b3b}
+  .c2{background:#edd2d8;color:#582330}
+  .c3{background:#e7dcf5;color:#453161}
+  .c4{background:#fae3da;color:#61362b}
+  .picked{outline:3px solid #6b4c63;transform:scale(1.02)}
+  .locked{opacity:.42;cursor:not-allowed;filter:grayscale(.25)}
+  .card:disabled:not(.picked){cursor:not-allowed}
+  .box{
+    margin-top:22px;
+    background:#ffffffcc;
+    backdrop-filter:blur(8px);
+    border:1px solid rgba(58,46,57,.12);
+    border-radius:20px;
+    padding:20px;
+    line-height:1.9;
+    box-shadow:0 10px 24px rgba(74,51,66,.07);
+    white-space:pre-line;
+  }
+  .box h3{margin:0 0 10px;font-size:18px;color:#4a3342}
+  .secret{
+    margin-top:16px;
+    padding:16px;
+    border-radius:16px;
+    background:#f7eef3;
+    border:1px dashed #9d6b84;
+    color:#432937;
+  }
+  .secret-title{font-weight:800;margin-bottom:6px;display:block;color:#6c364d}
+  .note{
+    margin-top:14px;
+    padding:14px 16px;
+    border-radius:14px;
+    background:#fff6f8;
+    border:1px solid #eccfd8;
+    font-size:14px;
+    color:#5d3d4a;
+  }
+  .foot-note{
+    margin-top:16px;
+    font-size:12px;
+    color:#7c6574;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2>كروت بداية 2027</h2>
+  <p class="sub" id="status"></p>
+  <div class="grid" id="cards"></div>
+  <div class="box" id="result" hidden></div>
+  <div class="foot-note">اختيارك بيتحفظ على جهازك ومتصفحك فقط، ومش بيأثر على باقي صحابك.</div>
+</div>
+
+<script>
+  const cardsData = [
+    { num: "One", cls: "c1" },
+    { num: "Two", cls: "c2" },
+    { num: "Three", cls: "c3" },
+    { num: "Four", cls: "c4" }
+  ];
+
+  const firstWish = كت عارفه ان هتختار الكارت دا
+Happy New Year..
+و عقبال سنين كتير تبقا كلها فرح و سعاده و نفضل صحاب يعني لو حابب
+المهم تبقا سنه حلوه إن شاء الله و تتفوق فيها و نمبر وان و الكلام دا انت فاهم يعني و تحقق اللي نفسك فيه كله كلههه كلههه هاا كلههه السنه دي إن شاء الله كل عام و انت إلى الله اقرب...♥️;
+
+  const secondWish = ربنا يفتحلك أبواب كتير ممكن تكون فاكرها مقفولة ويبقا تعبك دايما ف المكان الصح ميكسرش ب خاطرك ابداً ويرزقك ب ناس شبهك ويكون وجودهم أمان ليك وكلامهم يكون دايما بيجبر خاطرك وعاوزاك ع طول فرحان ب اللي بتوصله وافتكر اننا دايما فخورين بيك ف افتخر ب نفسك.;
+
+  const STORAGE_KEY = "cards_2027_choice_v2";
+
+  function getCairoParts() {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Cairo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    }).formatToParts(new Date());
+
+    const map = {};
+    for (const p of parts) map[p.type] = p.value;
+    return {
+      year: Number(map.year),
+      month: Number(map.month),
+      day: Number(map.day),
+      hour: Number(map.hour)
+    };
+  }function render() {
+    const t = getCairoParts();
+    const canPick = t.year > 2027 || (t.year === 2027 && t.month >= 1);
+    const canSeeSecond =
+      t.year > 2027 ||
+      (t.year === 2027 && t.month > 1) ||
+      (t.year === 2027 && t.month === 1 && t.day === 1 && t.hour >= 23);
+
+    const statusEl = document.getElementById("status");
+    const cardsEl = document.getElementById("cards");
+    const resultEl = document.getElementById("result");
+
+    if (!canPick) {
+      statusEl.textContent = "الكروت لسه مقفولة… الاختيار بيفتح يوم 1 يناير 2027 بتوقيت القاهرة.";
+    } else if (!canSeeSecond) {
+      statusEl.textContent = "اختار كارت واحد بس… والرسالة التانية بتفتح الساعة 11:00 مساءً يوم 1 يناير 2027 وتفضل مفتوحة بعد كده.";
+    } else {
+      statusEl.textContent = "كل رسايل 1 يناير 2027 مفتوحة دلوقتي.";
+    }
+
+    const pickedRaw = localStorage.getItem(STORAGE_KEY);
+    const picked = pickedRaw !== null ? Number(pickedRaw) : null;
+
+    cardsEl.innerHTML = "";
+    cardsData.forEach((c, idx) => {
+      const btn = document.createElement("button");
+      let cls = "card " + c.cls;
+      if (picked !== null) {
+        cls += picked === idx ? " picked" : " locked";
+      } else if (!canPick) {
+        cls += " locked";
+      }
+      btn.className = cls;
+      btn.disabled = !canPick || picked !== null;
+      btn.innerHTML = <span class="num">${c.num}</span><span class="tag">${picked === idx ? "اختيارك" : "كارت 2027"}</span>;
+      btn.onclick = () => {
+        localStorage.setItem(STORAGE_KEY, String(idx));
+        render();
+      };
+      cardsEl.appendChild(btn);
+    });
+
+    if (!canPick) {
+      resultEl.hidden = false;
+      resultEl.innerHTML = <div class="note">استنى لحد <strong>1 يناير 2027</strong> عشان تختار كارتك، ومش هينفع تغيّره بعد كده.</div>;
+      return;
+    }
+
+    if (picked !== null && cardsData[picked]) {
+      const chosen = cardsData[picked];
+      resultEl.hidden = false;
+      resultEl.innerHTML = 
+        <h3>كارت ${chosen.num}</h3>
+        <div>${firstWish}</div>
+        <div class="secret">
+          <span class="secret-title">رسالة 11:00 مساءً (1 يناير 2027)</span>
+          ${canSeeSecond ? secondWish : "الرسالة التانية لسه مقفولة… ارجع من الساعة 11:00 مساءً يوم 1 يناير 2027 وهتفضل مفتوحة معاك بعد كده."}
+        </div>
+      ;
+    } else {
+      resultEl.hidden = true;
+    }
+  }
+
+  render();
+</script>
+</body>
+</html>
